@@ -1,8 +1,12 @@
 const inputText = document.getElementById("inputText");
 const searchWord = document.getElementById("searchWord");
+const replaceWord = document.getElementById("replaceWord");
 const searchBtn = document.getElementById("searchBtn");
+const replaceBtn = document.getElementById("replaceBtn");
 const result = document.getElementById("result");
 const highlightedText = document.getElementById("highlightedText");
+
+let globalRegex; 
 
 searchBtn.addEventListener("click", () => {
   const text = inputText.value;
@@ -14,14 +18,34 @@ searchBtn.addEventListener("click", () => {
     return;
   }
 
-  
-  const regex = new RegExp(`\\b(${word})\\b`, "gi");
+  globalRegex = new RegExp(word, "gi");
 
-  const matches = text.match(regex);
+  const matches = text.match(globalRegex);
   const count = matches ? matches.length : 0;
+
   result.textContent = `La palabra "${word}" aparece ${count} veces.`;
 
+  const highlighted = text.replace(globalRegex, match =>
+    `<span class="highlight">${match}</span>`
+  );
 
-  const highlighted = text.replace(regex, '<span class="highlight">$1</span>');
   highlightedText.innerHTML = highlighted;
+});
+
+replaceBtn.addEventListener("click", () => {
+  const newWord = replaceWord.value.trim();
+
+  if (!globalRegex) {
+    result.textContent = "Primero realiza una búsqueda.";
+    return;
+  }
+  if (!newWord) {
+    result.textContent = "Ingresa la palabra de reemplazo.";
+    return;
+  }
+
+  inputText.value = inputText.value.replace(globalRegex, newWord);
+
+  searchBtn.click();
+  result.textContent += " ✅ (Reemplazo realizado)";
 });
